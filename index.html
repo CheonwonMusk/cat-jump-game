@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>냥이의 파스텔 2단 점프</title>
+  <title>냥이의 파스텔 2단 점프 & 피버 타임</title>
   <style>
     * {
       box-sizing: border-box;
@@ -51,7 +51,7 @@
       top: 0;
       left: 0;
       right: 0;
-      padding: 16px 20px;
+      padding: 14px 18px 6px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -62,30 +62,43 @@
     .ui-left {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
+    /* 점수 팝업 튀어오름(Scale Bounce) */
     .score-badge {
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(6px);
-      padding: 8px 16px;
+      padding: 7px 14px;
       border-radius: 20px;
       font-weight: 700;
       color: #6C5B7B;
-      font-size: 1.15rem;
+      font-size: 1.1rem;
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
       display: flex;
       align-items: center;
       gap: 6px;
+      transform-origin: center;
+      transition: transform 0.15s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    .score-badge.bounce {
+      animation: scoreBounce 0.22s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes scoreBounce {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.24); color: #FF4D6D; }
+      100% { transform: scale(1); }
     }
 
     .theme-chip {
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
       backdrop-filter: blur(6px);
-      padding: 6px 12px;
+      padding: 6px 11px;
       border-radius: 16px;
       font-weight: 600;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: #7B6888;
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.05);
       transition: all 0.3s;
@@ -93,17 +106,17 @@
 
     .btn-sound {
       pointer-events: auto;
-      background: rgba(255, 255, 255, 0.9);
+      background: rgba(255, 255, 255, 0.92);
       backdrop-filter: blur(6px);
       border: none;
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       box-shadow: 0 4px 10px rgba(0, 0, 0, 0.06);
       transition: transform 0.15s;
     }
@@ -111,23 +124,160 @@
       transform: scale(0.9);
     }
 
-    /* 테마 변경 알림 토스트 배너 */
+    /* 피버 게이지 바 */
+    .fever-wrap {
+      position: absolute;
+      top: 56px;
+      left: 18px;
+      right: 18px;
+      height: 24px;
+      background: rgba(255, 255, 255, 0.9);
+      backdrop-filter: blur(6px);
+      border-radius: 20px;
+      padding: 3px 8px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(108, 91, 123, 0.09);
+      z-index: 10;
+      pointer-events: none;
+      transition: transform 0.25s, box-shadow 0.25s;
+    }
+
+    .fever-icon {
+      font-size: 0.95rem;
+      line-height: 1;
+      animation: fishBob 1.5s ease-in-out infinite alternate;
+    }
+    @keyframes fishBob {
+      from { transform: translateY(-1px) rotate(-4deg); }
+      to { transform: translateY(1px) rotate(4deg); }
+    }
+
+    .fever-track {
+      flex: 1;
+      height: 10px;
+      background: rgba(220, 215, 228, 0.55);
+      border-radius: 10px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .fever-bar {
+      width: 0%;
+      height: 100%;
+      background: linear-gradient(90deg, #FFB4A2 0%, #FF758F 100%);
+      border-radius: 10px;
+      transition: width 0.18s cubic-bezier(0.25, 1, 0.5, 1);
+    }
+
+    .fever-badge {
+      font-size: 0.76rem;
+      font-weight: 800;
+      color: #6C5B7B;
+      min-width: 42px;
+      text-align: right;
+      letter-spacing: -0.3px;
+    }
+
+    .fever-wrap.active {
+      background: rgba(255, 255, 255, 0.98);
+      box-shadow: 0 0 16px rgba(255, 107, 149, 0.65);
+      animation: feverPulse 0.5s infinite alternate;
+    }
+
+    .fever-wrap.active .fever-bar {
+      background: linear-gradient(90deg, #FF9AA2, #FFB7B2, #FFDAC1, #E2F0CB, #B5EAD7, #C7CEEA);
+      background-size: 200% 100%;
+      animation: rainbowFlow 1.2s linear infinite;
+    }
+
+    .fever-wrap.active .fever-badge {
+      color: #FF4D6D;
+      font-weight: 900;
+    }
+
+    .fever-wrap.warning {
+      animation: feverWarning 0.2s infinite alternate !important;
+    }
+
+    @keyframes feverPulse {
+      from { transform: scale(1); }
+      to { transform: scale(1.025); }
+    }
+
+    @keyframes feverWarning {
+      from { opacity: 1; }
+      to { opacity: 0.4; }
+    }
+
+    @keyframes rainbowFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 200% 50%; }
+    }
+
+    /* 실시간 파워업 아이템 HUD */
+    .powerup-hud {
+      position: absolute;
+      top: 86px;
+      left: 18px;
+      right: 18px;
+      display: flex;
+      gap: 6px;
+      pointer-events: none;
+      z-index: 10;
+    }
+
+    .powerup-pill {
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(6px);
+      padding: 3px 8px;
+      border-radius: 14px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #5A4065;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      box-shadow: 0 3px 8px rgba(108, 91, 123, 0.08);
+      animation: pillPop 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    }
+
+    @keyframes pillPop {
+      from { transform: scale(0.7); opacity: 0; }
+      to { transform: scale(1); opacity: 1; }
+    }
+
+    .powerup-pill.shield {
+      border: 1.5px solid #90E0EF;
+      color: #0077B6;
+    }
+    .powerup-pill.magnet {
+      border: 1.5px solid #FFCAD4;
+      color: #D90429;
+    }
+    .powerup-pill.slow {
+      border: 1.5px solid #B8E0D2;
+      color: #2A9D8F;
+    }
+
+    /* 10점마다 바뀌는 테마 알림 배너 */
     #themeToast {
       position: absolute;
-      top: 70px;
+      top: 116px;
       left: 50%;
       transform: translateX(-50%) translateY(-20px);
-      background: rgba(255, 255, 255, 0.95);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(8px);
       padding: 8px 18px;
       border-radius: 24px;
       font-weight: 800;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       color: #5A4065;
       box-shadow: 0 8px 20px rgba(108, 91, 123, 0.2);
       opacity: 0;
       pointer-events: none;
-      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      transition: all 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275);
       z-index: 20;
     }
     #themeToast.show {
@@ -135,17 +285,17 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* 게임오버 및 시작 화면 오버레이 */
+    /* 모달 오버레이 */
     .modal-overlay {
       position: absolute;
       inset: 0;
-      background: rgba(108, 91, 123, 0.35);
+      background: rgba(108, 91, 123, 0.38);
       backdrop-filter: blur(5px);
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
-      padding: 24px;
+      padding: 16px;
       text-align: center;
       opacity: 0;
       pointer-events: none;
@@ -159,12 +309,12 @@
     }
 
     .card {
-      background: rgba(255, 255, 255, 0.96);
-      padding: 28px 24px;
+      background: rgba(255, 255, 255, 0.97);
+      padding: 22px 18px;
       border-radius: 24px;
       box-shadow: 0 12px 30px rgba(108, 91, 123, 0.2);
-      width: 85%;
-      max-width: 310px;
+      width: 90%;
+      max-width: 330px;
       animation: popIn 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
     }
 
@@ -174,29 +324,42 @@
     }
 
     .card h1 {
-      font-size: 1.55rem;
+      font-size: 1.45rem;
       color: #59405C;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .card p {
-      font-size: 0.95rem;
+      font-size: 0.86rem;
       color: #8C7A96;
-      margin-bottom: 18px;
-      line-height: 1.45;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .feature-list {
+      background: rgba(255, 245, 247, 0.75);
+      border-radius: 14px;
+      padding: 9px 11px;
+      margin-bottom: 12px;
+      text-align: left;
+      font-size: 0.76rem;
+      color: #6B5270;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
     }
 
     .stats {
-      margin-bottom: 20px;
+      margin-bottom: 12px;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
     }
 
     .stat-row {
       display: flex;
       justify-content: space-between;
-      font-size: 1rem;
+      font-size: 0.92rem;
       color: #6C5B7B;
       font-weight: 600;
     }
@@ -206,11 +369,19 @@
       font-weight: 800;
     }
 
+    /* 버튼 그룹 */
+    .modal-btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      width: 100%;
+    }
+
     .btn-action {
       background: linear-gradient(135deg, #FFB4A2 0%, #E5989B 100%);
       color: white;
       border: none;
-      padding: 13px 28px;
+      padding: 12px 24px;
       border-radius: 30px;
       font-size: 1.05rem;
       font-weight: 700;
@@ -224,11 +395,29 @@
       box-shadow: 0 3px 8px rgba(229, 152, 155, 0.3);
     }
 
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.95);
+      border: 2px solid #FFCAD4;
+      color: #6C5B7B;
+      padding: 10px 20px;
+      border-radius: 30px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
+      width: 100%;
+      transition: all 0.15s;
+    }
+    .btn-secondary:active {
+      transform: scale(0.96);
+      background: #FFE5EC;
+    }
+
     .guide-chip {
-      margin-top: 14px;
-      font-size: 0.82rem;
+      margin-top: 10px;
+      font-size: 0.76rem;
       color: #927E9C;
-      line-height: 1.4;
+      line-height: 1.35;
     }
     .badge-double {
       display: inline-block;
@@ -237,7 +426,101 @@
       padding: 2px 7px;
       border-radius: 10px;
       font-weight: 700;
-      margin-bottom: 4px;
+    }
+
+    /* 냥이 옷장 모달 전용 스타일 */
+    .closet-card {
+      max-height: 84vh;
+      display: flex;
+      flex-direction: column;
+      padding: 18px 16px 16px;
+    }
+
+    .skin-list {
+      flex: 1;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      margin: 10px 0 14px;
+      padding-right: 4px;
+    }
+
+    .skin-list::-webkit-scrollbar {
+      width: 5px;
+    }
+    .skin-list::-webkit-scrollbar-thumb {
+      background: #FFCAD4;
+      border-radius: 10px;
+    }
+
+    .skin-item {
+      background: rgba(255, 245, 248, 0.85);
+      border: 2px solid #F8EDEB;
+      border-radius: 16px;
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: left;
+    }
+
+    .skin-item.selected {
+      border-color: #FF758F;
+      background: #FFF0F3;
+      box-shadow: 0 4px 12px rgba(255, 117, 143, 0.25);
+    }
+
+    .skin-item.locked {
+      opacity: 0.65;
+      cursor: not-allowed;
+      background: #F3EEF5;
+      border-color: #E6DFEB;
+    }
+
+    .skin-preview-canvas {
+      width: 52px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.8);
+      flex-shrink: 0;
+    }
+
+    .skin-info {
+      flex: 1;
+    }
+
+    .skin-name {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: #59405C;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .skin-desc {
+      font-size: 0.74rem;
+      color: #8C7A96;
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+
+    .skin-status-tag {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 12px;
+      background: #E8DED1;
+      color: #6C5B7B;
+      flex-shrink: 0;
+    }
+
+    .skin-item.selected .skin-status-tag {
+      background: #FF758F;
+      color: white;
     }
   </style>
 </head>
@@ -255,7 +538,29 @@
         </div>
         <div id="themeChip" class="theme-chip">🌸 봄빛 피치</div>
       </div>
-      <button id="soundToggle" class="btn-sound" title="소리 켜기/끄기">🔔</button>
+      <button id="soundToggle" class="btn-sound" title="소리 및 BGM 켜기/끄기">🔔</button>
+    </div>
+
+    <!-- 피버 게이지 바 -->
+    <div class="fever-wrap" id="feverWrap">
+      <div class="fever-icon" id="feverIcon">🐟</div>
+      <div class="fever-track">
+        <div class="fever-bar" id="feverBar"></div>
+      </div>
+      <div class="fever-badge" id="feverBadge">0/10</div>
+    </div>
+
+    <!-- 파워업 아이템 HUD (보호막, 자석, 슬로우) -->
+    <div id="powerupHud" class="powerup-hud">
+      <div id="hudShield" class="powerup-pill shield" style="display: none;">
+        <span>🫧</span><span>보호막</span>
+      </div>
+      <div id="hudMagnet" class="powerup-pill magnet" style="display: none;">
+        <span>🧲</span><span id="hudMagnetVal">7.0s</span>
+      </div>
+      <div id="hudSlow" class="powerup-pill slow" style="display: none;">
+        <span>⏳</span><span id="hudSlowVal">5.0s</span>
+      </div>
     </div>
 
     <!-- 10점마다 바뀌는 테마 알림 배너 -->
@@ -264,12 +569,16 @@
     <!-- 시작 / 게임오버 모달 -->
     <div id="gameModal" class="modal-overlay active">
       <div class="card">
-        <h1 id="modalTitle">🐾 냥이의 점프</h1>
-        <p id="modalDesc">
-          <span class="badge-double">✨ 2단 점프 가능!</span><br>
-          스페이스바 또는 화면 터치로<br>공중에서 한 번 더 점프해보세요!
-        </p>
+        <h1 id="modalTitle">🐾 냥이의 점프 & 피버</h1>
+        <p id="modalDesc">귀여운 고양이와 함께 파스텔 세상을 달려보세요!</p>
         
+        <div class="feature-list" id="modalFeatures">
+          <div>🫧 <b>비눗방울 보호막</b>: 충돌 1회 방어 + 1초 무적</div>
+          <div>🧲 <b>털실 자석</b>: 간식을 쏙쏙 끌어당겨 피버 충전</div>
+          <div>⏳ <b>구름 슬로우</b>: 65% 감속 & 부드러운 회피</div>
+          <div>👗 <b>냥이 옷장</b>: 점수를 모아 다양한 스킨 해금!</div>
+        </div>
+
         <div id="modalStats" class="stats" style="display: none;">
           <div class="stat-row">
             <span>이번 점수</span>
@@ -279,29 +588,130 @@
             <span>최고 점수</span>
             <span class="val" id="bestScore">0</span>
           </div>
+          <div class="stat-row">
+            <span>누적 점수</span>
+            <span class="val" id="totalScoreStat">0</span>
+          </div>
         </div>
 
-        <button id="btnPlay" class="btn-action">게임 시작!</button>
-        <div class="guide-chip">10점마다 파스텔 배경이 부드럽게 변해요 🎨</div>
+        <div class="modal-btn-group">
+          <button id="btnPlay" class="btn-action">게임 시작!</button>
+          <button id="btnOpenCloset" class="btn-secondary">👗 냥이 옷장</button>
+        </div>
+
+        <div class="guide-chip">스페이스바 / 화면 터치 (짧게 누르면 숏점프)</div>
+      </div>
+    </div>
+
+    <!-- 냥이 옷장 모달 -->
+    <div id="closetModal" class="modal-overlay">
+      <div class="card closet-card">
+        <h1>👗 냥이 옷장</h1>
+        <p>원하는 고양이를 선택해 달려보세요!</p>
+
+        <div class="skin-list" id="skinList">
+          <!-- 스킨 목록이 JS로 동적 렌더링됩니다 -->
+        </div>
+
+        <button id="btnCloseCloset" class="btn-action">닫기</button>
       </div>
     </div>
   </div>
 
   <script>
     /* ============================================================
-       웹 오디오 API (효과음)
+       웹 오디오 API (효과음 & 잔잔한 오르골풍 루프 BGM)
        ============================================================ */
     class SoundController {
       constructor() {
         this.ctx = null;
         this.muted = false;
+
+        // BGM 시퀀서 관련 변수
+        this.bgmPlaying = false;
+        this.bgmTimeout = null;
+        this.bgmStep = 0;
+        this.baseBpm = 114;
+
+        // 잔잔하고 귀여운 오르골풍 32스텝 멜로디 (Hz)
+        this.bgmMelody = [
+          // 마디 1 (미 - 솔 - 라 - 솔 - 미 - 레 - 도 - 레)
+          659.25, 0, 783.99, 0, 880.00, 0, 783.99, 0,
+          659.25, 0, 587.33, 0, 523.25, 0, 587.33, 0,
+          // 마디 2 (미 - 솔 - 레 - - 도 - 미 - 레 - -)
+          659.25, 0, 783.99, 0, 587.33, 0, 0, 0,
+          523.25, 0, 659.25, 0, 587.33, 0, 0, 0,
+          // 마디 3 (미 - 솔 - 라 - 높은도 - 시 - 라 - 솔 - 미)
+          659.25, 0, 783.99, 0, 880.00, 0, 1046.50, 0,
+          987.77, 0, 880.00, 0, 783.99, 0, 659.25, 0,
+          // 마디 4 (레 - 미 - 도 - - 레 - 도 - - -)
+          587.33, 0, 659.25, 0, 523.25, 0, 0, 0,
+          587.33, 0, 523.25, 0, 0, 0, 0, 0
+        ];
       }
+
       init() {
         if (!this.ctx) {
           const AudioContext = window.AudioContext || window.webkitAudioContext;
           this.ctx = new AudioContext();
         }
       }
+
+      // 맑은 오르골/카림바 톤 생성
+      playMusicBoxNote(freq, volume = 0.035) {
+        if (this.muted || !this.ctx || freq <= 0) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now);
+
+        gain.gain.setValueAtTime(volume, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.34);
+      }
+
+      // BGM 스텝 재생 및 템포 동적 연동
+      stepBGM(currentSpeed) {
+        if (!this.bgmPlaying || this.muted) return;
+
+        const freq = this.bgmMelody[this.bgmStep];
+        if (freq > 0) {
+          this.playMusicBoxNote(freq, 0.035);
+        }
+
+        this.bgmStep = (this.bgmStep + 1) % this.bgmMelody.length;
+
+        // 게임 속도에 따라 BGM 템포 미세 가속 (3.6 기본 기준)
+        const speedRatio = Math.min(Math.max(currentSpeed / 3.6, 0.75), 1.35);
+        const dynamicBpm = this.baseBpm * speedRatio;
+        const stepInterval = ((60 / dynamicBpm) / 2) * 1000;
+
+        this.bgmTimeout = setTimeout(() => {
+          this.stepBGM(window.currentGameSpeed || 3.6);
+        }, stepInterval);
+      }
+
+      startBGM() {
+        this.init();
+        if (this.bgmPlaying || this.muted) return;
+        this.bgmPlaying = true;
+        this.stepBGM(window.currentGameSpeed || 3.6);
+      }
+
+      stopBGM() {
+        this.bgmPlaying = false;
+        if (this.bgmTimeout) {
+          clearTimeout(this.bgmTimeout);
+          this.bgmTimeout = null;
+        }
+      }
+
       playJump(isDouble = false) {
         if (this.muted || !this.ctx) return;
         const now = this.ctx.currentTime;
@@ -322,6 +732,39 @@
         osc.start(now);
         osc.stop(now + 0.16);
       }
+
+      playDive() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(560, now);
+        osc.frequency.exponentialRampToValueAtTime(160, now + 0.12);
+        gain.gain.setValueAtTime(0.25, now);
+        gain.gain.linearRampToValueAtTime(0, now + 0.12);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.12);
+      }
+
+      playHeavyLand() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(150, now);
+        osc.frequency.exponentialRampToValueAtTime(45, now + 0.18);
+        gain.gain.setValueAtTime(0.35, now);
+        gain.gain.linearRampToValueAtTime(0, now + 0.18);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      }
+
       playScore() {
         if (this.muted || !this.ctx) return;
         const now = this.ctx.currentTime;
@@ -337,10 +780,120 @@
         osc.start(now);
         osc.stop(now + 0.2);
       }
+
+      playEatFish() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = [659.25, 880];
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.06);
+          gain.gain.setValueAtTime(0.16, now + idx * 0.06);
+          gain.gain.linearRampToValueAtTime(0, now + idx * 0.06 + 0.12);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.06);
+          osc.stop(now + idx * 0.06 + 0.12);
+        });
+      }
+
+      playNearMiss(combo = 1) {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+
+        const pitchMultiplier = 1 + Math.min((combo - 1) * 0.12, 1.25);
+        const startFreq = 480 * pitchMultiplier;
+        const endFreq = 840 * pitchMultiplier;
+
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(startFreq, now);
+        osc.frequency.exponentialRampToValueAtTime(endFreq, now + 0.13);
+
+        gain.gain.setValueAtTime(0.22, now);
+        gain.gain.linearRampToValueAtTime(0, now + 0.13);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.13);
+      }
+
+      playPowerup() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = [698.46, 880.00, 1046.50];
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.07);
+          gain.gain.setValueAtTime(0.2, now + idx * 0.07);
+          gain.gain.linearRampToValueAtTime(0, now + idx * 0.07 + 0.16);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.07);
+          osc.stop(now + idx * 0.07 + 0.16);
+        });
+      }
+
+      playBubblePop() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(750, now);
+        osc.frequency.exponentialRampToValueAtTime(220, now + 0.09);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.linearRampToValueAtTime(0, now + 0.09);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      }
+
+      playFeverStart() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const notes = [523.25, 659.25, 783.99, 1046.50];
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.08);
+          gain.gain.setValueAtTime(0.2, now + idx * 0.08);
+          gain.gain.linearRampToValueAtTime(0, now + idx * 0.08 + 0.18);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now + idx * 0.08);
+          osc.stop(now + idx * 0.08 + 0.18);
+        });
+      }
+
+      playSmash() {
+        if (this.muted || !this.ctx) return;
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(450, now);
+        osc.frequency.exponentialRampToValueAtTime(140, now + 0.18);
+        gain.gain.setValueAtTime(0.3, now);
+        gain.gain.linearRampToValueAtTime(0, now + 0.18);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.18);
+      }
+
       playThemeChange() {
         if (this.muted || !this.ctx) return;
         const now = this.ctx.currentTime;
-        const notes = [523.25, 659.25, 783.99, 1046.50]; // 도 미 솔 높은도
+        const notes = [523.25, 659.25, 783.99, 1046.50];
         notes.forEach((freq, idx) => {
           const osc = this.ctx.createOscillator();
           const gain = this.ctx.createGain();
@@ -354,6 +907,7 @@
           osc.stop(now + idx * 0.07 + 0.15);
         });
       }
+
       playHit() {
         if (this.muted || !this.ctx) return;
         const now = this.ctx.currentTime;
@@ -369,8 +923,14 @@
         osc.start(now);
         osc.stop(now + 0.25);
       }
+
       toggle() {
         this.muted = !this.muted;
+        if (this.muted) {
+          this.stopBGM();
+        } else if (window.gameState === 'PLAYING') {
+          this.startBGM();
+        }
         return !this.muted;
       }
     }
@@ -378,7 +938,7 @@
     const sound = new SoundController();
 
     /* ============================================================
-       파스텔 테마 색상 팔레트 (10점마다 순환 변경)
+       파스텔 테마 색상 팔레트
        ============================================================ */
     function hexToRgb(hex) {
       const bigint = parseInt(hex.replace('#', ''), 16);
@@ -457,7 +1017,6 @@
       }
     ];
 
-    // 현재 부드럽게 보간되는 테마 상태
     const currentThemeColors = {
       skyTop: [...THEMES[0].skyTop],
       skyMid: [...THEMES[0].skyMid],
@@ -471,38 +1030,202 @@
     let currentThemeIndex = 0;
 
     /* ============================================================
+       고양이 스킨 정의 (최소 5종 + 해금 조건)
+       ============================================================ */
+    const SKINS = {
+      cheese: {
+        id: 'cheese',
+        name: '치즈 태비',
+        badge: '기본',
+        desc: '언제나 씩씩하고 밝은 단짝 치즈 고양이',
+        checkUnlock: (best, total) => true,
+        bodyColor: '#F7C59F',
+        bellyColor: '#FFF5EB',
+        earOuter: '#F7B267',
+        earInner: '#FFCAD4',
+        stripeColor: '#E8984E',
+        tailColor: '#F7B267',
+        eyeColor: '#4A3B32',
+        noseColor: '#FF99A8',
+        blushColor: 'rgba(255, 140, 160, 0.45)',
+        particle: 'heart'
+      },
+      tuxedo: {
+        id: 'tuxedo',
+        name: '턱시도 냥이',
+        badge: '최고 15점',
+        desc: '깔끔한 수트를 차려입은 신사 고양이',
+        checkUnlock: (best, total) => best >= 15,
+        bodyColor: '#363537',
+        bellyColor: '#FFFFFF',
+        earOuter: '#2B2A2C',
+        earInner: '#FFB5A7',
+        stripeColor: null,
+        tailColor: '#363537',
+        eyeColor: '#52B788', // 에메랄드 눈동자
+        noseColor: '#FFCAD4',
+        blushColor: 'rgba(255, 180, 190, 0.4)',
+        particle: 'heart'
+      },
+      russian: {
+        id: 'russian',
+        name: '러시안 블루',
+        badge: '최고 30점',
+        desc: '신비로운 은빛 털과 민트 눈동자의 귀족 냥이',
+        checkUnlock: (best, total) => best >= 30,
+        bodyColor: '#8E9AAF',
+        bellyColor: '#CBC0D3',
+        earOuter: '#7D889B',
+        earInner: '#EFD3D7',
+        stripeColor: null,
+        tailColor: '#7D889B',
+        eyeColor: '#2EC4B6', // 에메랄드 민트 눈
+        noseColor: '#B8BEDD',
+        blushColor: 'rgba(255, 160, 180, 0.35)',
+        particle: 'heart'
+      },
+      calico: {
+        id: 'calico',
+        name: '삼색 냥이',
+        badge: '누적 100점',
+        desc: '복을 부르는 세 가지 색 무늬를 가진 귀염둥이',
+        checkUnlock: (best, total) => total >= 100,
+        bodyColor: '#FFF8F0',
+        bellyColor: '#FFFFFF',
+        earOuter: '#E76F51',
+        earInner: '#FFB4A2',
+        stripeColor: '#4A3B32',
+        tailColor: '#E76F51',
+        eyeColor: '#588157',
+        noseColor: '#FFCAD4',
+        blushColor: 'rgba(255, 140, 160, 0.45)',
+        isCalico: true,
+        particle: 'heart'
+      },
+      strawberry: {
+        id: 'strawberry',
+        name: '딸기우유 냥이',
+        badge: '최고 50점',
+        desc: '달콤한 딸기우유 빛깔! 점프 시 딸기가 퐁퐁',
+        checkUnlock: (best, total) => best >= 50,
+        bodyColor: '#FFCAD4',
+        bellyColor: '#FFF0F3',
+        earOuter: '#FF9AA2',
+        earInner: '#FF758F',
+        stripeColor: '#FF85A1',
+        tailColor: '#FF9AA2',
+        eyeColor: '#D90429',
+        noseColor: '#FF4D6D',
+        blushColor: 'rgba(255, 77, 109, 0.45)',
+        particle: 'strawberry' // 딸기 파티클
+      }
+    };
+
+    /* ============================================================
        게임 기본 설정 및 변수
        ============================================================ */
     const canvas = document.getElementById('gameCanvas');
     const ctx = canvas.getContext('2d');
     const wrapper = document.getElementById('game-wrapper');
 
+    const scoreBadge = document.querySelector('.score-badge');
     const scoreText = document.getElementById('scoreText');
     const themeChip = document.getElementById('themeChip');
     const themeToast = document.getElementById('themeToast');
     const soundToggle = document.getElementById('soundToggle');
+
+    const feverWrap = document.getElementById('feverWrap');
+    const feverBar = document.getElementById('feverBar');
+    const feverBadge = document.getElementById('feverBadge');
+    const feverIcon = document.getElementById('feverIcon');
+
+    const hudShield = document.getElementById('hudShield');
+    const hudMagnet = document.getElementById('hudMagnet');
+    const hudMagnetVal = document.getElementById('hudMagnetVal');
+    const hudSlow = document.getElementById('hudSlow');
+    const hudSlowVal = document.getElementById('hudSlowVal');
+
     const gameModal = document.getElementById('gameModal');
     const modalTitle = document.getElementById('modalTitle');
     const modalDesc = document.getElementById('modalDesc');
     const modalStats = document.getElementById('modalStats');
     const finalScore = document.getElementById('finalScore');
     const bestScoreEl = document.getElementById('bestScore');
+    const totalScoreStat = document.getElementById('totalScoreStat');
     const btnPlay = document.getElementById('btnPlay');
+
+    // 냥이 옷장 모달 요소
+    const closetModal = document.getElementById('closetModal');
+    const btnOpenCloset = document.getElementById('btnOpenCloset');
+    const btnCloseCloset = document.getElementById('btnCloseCloset');
+    const skinListEl = document.getElementById('skinList');
 
     const VIRTUAL_WIDTH = 360;
     const VIRTUAL_HEIGHT = 640;
     const GROUND_Y = 510;
 
-    let gameState = 'START'; // START, PLAYING, GAMEOVER
+    let gameState = 'START';
+    window.gameState = gameState;
     let score = 0;
     let highScore = parseInt(localStorage.getItem('cat_jump_highscore') || '0', 10);
+    let totalScore = parseInt(localStorage.getItem('cat_jump_total_score') || '0', 10);
+    let selectedSkinId = localStorage.getItem('cat_jump_selected_skin') || 'cheese';
+
     let gameSpeed = 3.6;
+    window.currentGameSpeed = gameSpeed;
     let frames = 0;
+
     let obstacles = [];
+    let items = [];
+    let powerupItems = [];
     let particles = [];
     let clouds = [];
+    let floatingTexts = [];
+    let catTrails = [];
 
-    // 사운드 버튼 토글
+    // 피버 상태
+    let feverCount = 0;
+    const FEVER_MAX_COUNT = 10;
+    let isFever = false;
+    let feverTimer = 0;
+    const FEVER_DURATION = 300;
+
+    // 파워업 상태 관리
+    const powerups = {
+      shield: {
+        active: false,
+        invincibleTimer: 0
+      },
+      magnet: {
+        active: false,
+        timer: 0,
+        duration: 420
+      },
+      slow: {
+        active: false,
+        timer: 0,
+        duration: 300
+      }
+    };
+
+    // 연출 관련
+    let screenShakeTimer = 0;
+    let shakeIntensity = 7;
+    let nearMissCombo = 0;
+    let comboTimer = 0;
+
+    // 터치 스와이프 감지
+    let touchStartY = 0;
+    let touchStartX = 0;
+
+    function triggerScoreBounce() {
+      if (scoreBadge) {
+        scoreBadge.classList.remove('bounce');
+        void scoreBadge.offsetWidth;
+        scoreBadge.classList.add('bounce');
+      }
+    }
+
     soundToggle.addEventListener('click', (e) => {
       e.stopPropagation();
       sound.init();
@@ -510,9 +1233,6 @@
       soundToggle.textContent = on ? '🔔' : '🔕';
     });
 
-    /* ============================================================
-       구름 초기화
-       ============================================================ */
     function initClouds() {
       clouds = [
         { x: 30, y: 70, speed: 0.35, scale: 0.9 },
@@ -522,58 +1242,279 @@
     }
 
     /* ============================================================
-       플레이어 (귀여운 고양이 + 2단 점프 & 공중제비)
+       스킨 옷장 UI 렌더링 & 미리보기 드로잉
+       ============================================================ */
+    function drawSkinMiniPreview(skin, targetCanvas) {
+      const pctx = targetCanvas.getContext('2d');
+      pctx.clearRect(0, 0, targetCanvas.width, targetCanvas.height);
+
+      pctx.save();
+      pctx.translate(targetCanvas.width / 2, targetCanvas.height / 2 + 3);
+      pctx.scale(0.85, 0.85);
+
+      // 꼬리
+      pctx.save();
+      pctx.translate(-16, 2);
+      pctx.beginPath();
+      pctx.moveTo(0, 0);
+      pctx.quadraticCurveTo(-15, -12, -10, -22);
+      pctx.strokeStyle = skin.tailColor;
+      pctx.lineWidth = 6;
+      pctx.lineCap = 'round';
+      pctx.stroke();
+      pctx.restore();
+
+      // 다리
+      pctx.fillStyle = skin.bodyColor;
+      pctx.beginPath();
+      pctx.arc(-8, 16, 4.5, 0, Math.PI * 2);
+      pctx.arc(10, 16, 4.5, 0, Math.PI * 2);
+      pctx.fill();
+
+      pctx.fillStyle = skin.bellyColor;
+      pctx.beginPath();
+      pctx.arc(-10, 17, 5, 0, Math.PI * 2);
+      pctx.arc(8, 17, 5, 0, Math.PI * 2);
+      pctx.fill();
+
+      // 몸통
+      pctx.fillStyle = skin.bodyColor;
+      pctx.beginPath();
+      pctx.ellipse(0, 4, 18, 15, 0, 0, Math.PI * 2);
+      pctx.fill();
+
+      pctx.fillStyle = skin.bellyColor;
+      pctx.beginPath();
+      pctx.ellipse(3, 7, 10, 8, 0, 0, Math.PI * 2);
+      pctx.fill();
+
+      // 귀
+      pctx.fillStyle = skin.earOuter;
+      pctx.beginPath();
+      pctx.moveTo(-14, -8); pctx.lineTo(-7, -22); pctx.lineTo(0, -9);
+      pctx.closePath(); pctx.fill();
+
+      pctx.fillStyle = skin.earInner;
+      pctx.beginPath();
+      pctx.moveTo(-12, -9); pctx.lineTo(-7, -19); pctx.lineTo(-2, -9);
+      pctx.closePath(); pctx.fill();
+
+      pctx.fillStyle = skin.isCalico ? '#363537' : skin.earOuter;
+      pctx.beginPath();
+      pctx.moveTo(3, -9); pctx.lineTo(11, -22); pctx.lineTo(17, -7);
+      pctx.closePath(); pctx.fill();
+
+      pctx.fillStyle = skin.earInner;
+      pctx.beginPath();
+      pctx.moveTo(5, -9); pctx.lineTo(11, -19); pctx.lineTo(15, -8);
+      pctx.closePath(); pctx.fill();
+
+      // 머리
+      pctx.fillStyle = skin.bodyColor;
+      pctx.beginPath();
+      pctx.ellipse(3, -5, 16, 14, 0, 0, Math.PI * 2);
+      pctx.fill();
+
+      if (skin.stripeColor) {
+        pctx.fillStyle = skin.stripeColor;
+        pctx.beginPath();
+        pctx.moveTo(1, -18); pctx.lineTo(3, -12); pctx.lineTo(5, -18);
+        pctx.closePath(); pctx.fill();
+      }
+
+      // 볼터치
+      pctx.fillStyle = skin.blushColor;
+      pctx.beginPath();
+      pctx.arc(-5, 0, 4.5, 0, Math.PI * 2);
+      pctx.arc(12, 0, 4.5, 0, Math.PI * 2);
+      pctx.fill();
+
+      // 눈
+      pctx.fillStyle = skin.eyeColor;
+      pctx.beginPath();
+      pctx.arc(-5, -2, 2.5, 0, Math.PI * 2);
+      pctx.arc(9, -2, 2.5, 0, Math.PI * 2);
+      pctx.fill();
+
+      pctx.fillStyle = '#FFFFFF';
+      pctx.beginPath();
+      pctx.arc(-6, -3, 1, 0, Math.PI * 2);
+      pctx.arc(8, -3, 1, 0, Math.PI * 2);
+      pctx.fill();
+
+      // 코 & 입
+      pctx.fillStyle = skin.noseColor;
+      pctx.beginPath();
+      pctx.moveTo(1, -1); pctx.lineTo(3, 1); pctx.lineTo(5, -1);
+      pctx.closePath(); pctx.fill();
+
+      pctx.strokeStyle = '#6D4C41';
+      pctx.lineWidth = 1.2;
+      pctx.beginPath();
+      pctx.arc(1.5, 2.5, 2, 0, Math.PI);
+      pctx.arc(4.5, 2.5, 2, 0, Math.PI);
+      pctx.stroke();
+
+      pctx.restore();
+    }
+
+    function renderClosetUI() {
+      skinListEl.innerHTML = '';
+
+      Object.values(SKINS).forEach(skin => {
+        const isUnlocked = skin.checkUnlock(highScore, totalScore);
+        const isSelected = skin.id === selectedSkinId;
+
+        const itemEl = document.createElement('div');
+        itemEl.className = `skin-item ${isSelected ? 'selected' : ''} ${!isUnlocked ? 'locked' : ''}`;
+
+        const previewCanvas = document.createElement('canvas');
+        previewCanvas.width = 52;
+        previewCanvas.height = 48;
+        previewCanvas.className = 'skin-preview-canvas';
+        drawSkinMiniPreview(skin, previewCanvas);
+
+        const infoEl = document.createElement('div');
+        infoEl.className = 'skin-info';
+        infoEl.innerHTML = `
+          <div class="skin-name">
+            ${skin.name}
+            ${!isUnlocked ? '🔒' : ''}
+          </div>
+          <div class="skin-desc">${isUnlocked ? skin.desc : `해금 조건: ${skin.badge}`}</div>
+        `;
+
+        const tagEl = document.createElement('div');
+        tagEl.className = 'skin-status-tag';
+        tagEl.textContent = isSelected ? '착용 중 ✨' : (isUnlocked ? '선택' : skin.badge);
+
+        itemEl.appendChild(previewCanvas);
+        itemEl.appendChild(infoEl);
+        itemEl.appendChild(tagEl);
+
+        if (isUnlocked) {
+          itemEl.addEventListener('click', () => {
+            selectedSkinId = skin.id;
+            localStorage.setItem('cat_jump_selected_skin', selectedSkinId);
+            sound.playScore();
+            renderClosetUI();
+            showToast(`🐱 [${skin.name}] 스킨 적용 완료!`);
+          });
+        }
+
+        skinListEl.appendChild(itemEl);
+      });
+    }
+
+    btnOpenCloset.addEventListener('click', () => {
+      renderClosetUI();
+      closetModal.classList.add('active');
+    });
+
+    btnCloseCloset.addEventListener('click', () => {
+      closetModal.classList.remove('active');
+    });
+
+    /* ============================================================
+       플레이어 고양이 (스킨 적용 드로잉)
        ============================================================ */
     const cat = {
       x: 65,
       y: GROUND_Y - 42,
       w: 44,
       h: 40,
+      vx: 0,
       vy: 0,
       gravity: 0.65,
       jumpPower: -11.8,
       grounded: true,
-      jumpCount: 0,        // 현재 점프 횟수 (최대 2단)
+      jumpCount: 0,
       maxJumps: 2,
-      spinAngle: 0,        // 2단 점프 시 귀여운 공중제비 각도
+      spinAngle: 0,
       tailAngle: 0,
       blinkTimer: 0,
       runCycle: 0,
+      isKnocked: false,
+      isStomping: false,
+      isJumpHeld: false,
 
       reset() {
+        this.x = 65;
         this.y = GROUND_Y - this.h;
+        this.vx = 0;
         this.vy = 0;
         this.grounded = true;
         this.jumpCount = 0;
         this.spinAngle = 0;
         this.runCycle = 0;
+        this.isKnocked = false;
+        this.isStomping = false;
+        this.isJumpHeld = false;
       },
 
       jump() {
+        if (this.isKnocked) return;
         if (this.jumpCount < this.maxJumps) {
           const isDouble = this.jumpCount === 1;
           this.vy = isDouble ? this.jumpPower * 0.93 : this.jumpPower;
           this.jumpCount++;
           this.grounded = false;
+          this.isStomping = false;
+          this.isJumpHeld = true;
 
           sound.init();
           sound.playJump(isDouble);
 
+          const skin = SKINS[selectedSkinId] || SKINS.cheese;
+
           if (isDouble) {
-            // 2단 점프: 공중제비 회전 및 무지개 별사탕 파티클 팡팡!
             this.spinAngle = Math.PI * 2;
             createDoubleJumpSparkles(this.x + this.w / 2, this.y + this.h / 2);
           } else {
-            createJumpHearts(this.x + this.w / 2, this.y + this.h);
+            // 딸기우유 냥이는 점프 시 딸기 파티클 방출!
+            if (skin.particle === 'strawberry') {
+              createStrawberryParticles(this.x + this.w / 2, this.y + this.h);
+            } else {
+              createJumpHearts(this.x + this.w / 2, this.y + this.h);
+            }
           }
         }
       },
 
+      releaseJump() {
+        this.isJumpHeld = false;
+        if (!this.grounded && this.vy < -4.0 && !this.isStomping) {
+          this.vy = -4.0;
+        }
+      },
+
+      fastFall() {
+        if (!this.grounded && !this.isKnocked && !this.isStomping) {
+          this.vy = 13.5;
+          this.isStomping = true;
+          sound.init();
+          sound.playDive();
+          createStompTrailParticles(this.x + this.w / 2, this.y);
+        }
+      },
+
       update() {
+        if (this.isKnocked) {
+          this.vy += this.gravity * 0.85;
+          this.y += this.vy;
+          this.x += this.vx;
+
+          if (this.y >= GROUND_Y - this.h) {
+            this.y = GROUND_Y - this.h;
+            this.vy = 0;
+            this.vx = 0;
+          }
+          return;
+        }
+
         this.vy += this.gravity;
         this.y += this.vy;
 
-        // 공중제비 감속
         if (this.spinAngle > 0) {
           this.spinAngle = Math.max(0, this.spinAngle - 0.32);
         }
@@ -581,26 +1522,131 @@
         if (this.y >= GROUND_Y - this.h) {
           this.y = GROUND_Y - this.h;
           this.vy = 0;
+
           if (!this.grounded) {
-            createLandingDust(this.x + this.w / 2, GROUND_Y);
+            if (this.isStomping) {
+              sound.playHeavyLand();
+              createHeavyLandingDust(this.x + this.w / 2, GROUND_Y);
+              screenShakeTimer = 5;
+              shakeIntensity = 4.5;
+            } else {
+              createLandingDust(this.x + this.w / 2, GROUND_Y);
+            }
           }
+
           this.grounded = true;
+          this.isStomping = false;
           this.jumpCount = 0;
           this.spinAngle = 0;
         }
 
-        this.runCycle += 0.2;
+        const runSpd = isFever ? 0.32 : (powerups.slow.active ? 0.13 : 0.2);
+        this.runCycle += runSpd;
         this.tailAngle = Math.sin(this.runCycle * 1.5) * 0.35;
         this.blinkTimer = (this.blinkTimer + 1) % 180;
       },
 
       draw() {
+        const skin = SKINS[selectedSkinId] || SKINS.cheese;
+
         ctx.save();
         ctx.translate(this.x + this.w / 2, this.y + this.h / 2);
 
-        // 2단 점프 시 공중제비 360도 회전, 일반 점프 시 기울기
-        if (this.spinAngle > 0) {
+        // 1. 보호막 피격 후 1초간 깜빡임 무적
+        if (powerups.shield.invincibleTimer > 0) {
+          if (Math.floor(frames / 4) % 2 === 0) {
+            ctx.globalAlpha = 0.35;
+          }
+        }
+
+        // 2. 비눗방울 보호막 렌더링
+        if (powerups.shield.active && !this.isKnocked) {
+          ctx.save();
+          const bubbleHue = (frames * 3.5) % 360;
+          const wobble = Math.sin(frames * 0.15) * 1.5;
+          const bRad = 29 + wobble;
+
+          const bGrad = ctx.createRadialGradient(-6, -6, 4, 0, 0, bRad);
+          bGrad.addColorStop(0, 'rgba(255, 255, 255, 0.45)');
+          bGrad.addColorStop(0.7, `hsla(${bubbleHue}, 85%, 85%, 0.2)`);
+          bGrad.addColorStop(1, `hsla(${(bubbleHue + 60) % 360}, 95%, 75%, 0.7)`);
+          ctx.fillStyle = bGrad;
+          ctx.beginPath();
+          ctx.arc(0, 0, bRad, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.85)';
+          ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          ctx.arc(-2, -2, bRad - 5, -Math.PI * 0.75, -Math.PI * 0.2);
+          ctx.stroke();
+
+          ctx.restore();
+        }
+
+        // 3. 자석 자기장
+        if (powerups.magnet.active && !this.isKnocked) {
+          ctx.save();
+          const mHue = (frames * 6) % 360;
+          ctx.strokeStyle = `hsla(${mHue}, 90%, 75%, 0.55)`;
+          ctx.lineWidth = 1.8;
+          ctx.setLineDash([6, 6]);
+          ctx.beginPath();
+          ctx.arc(0, 0, 36 + Math.sin(frames * 0.2) * 3, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // 4. 스톰프 바람선
+        if (this.isStomping) {
+          ctx.strokeStyle = 'rgba(255, 255, 255, 0.75)';
+          ctx.lineWidth = 2;
+          for (let i = -14; i <= 14; i += 14) {
+            ctx.beginPath();
+            ctx.moveTo(i, -26);
+            ctx.lineTo(i, -10);
+            ctx.stroke();
+          }
+        }
+
+        // 5. 피버 무지개 오라
+        if (isFever && !this.isKnocked) {
+          const isWarning = feverTimer <= 60;
+          const showAura = !isWarning || (Math.floor(frames / 4) % 2 === 0);
+
+          if (showAura) {
+            const auraHue = (frames * 7) % 360;
+            ctx.save();
+            ctx.strokeStyle = `hsla(${auraHue}, 95%, 75%, 0.85)`;
+            ctx.lineWidth = 3.5;
+            ctx.shadowColor = `hsla(${auraHue}, 100%, 75%, 0.9)`;
+            ctx.shadowBlur = 14;
+
+            ctx.beginPath();
+            const pulse = Math.sin(frames * 0.25) * 3;
+            ctx.ellipse(2, 3, 26 + pulse, 22 + pulse, 0, 0, Math.PI * 2);
+            ctx.stroke();
+
+            for (let i = 0; i < 3; i++) {
+              const ang = frames * 0.08 + (i * Math.PI * 2) / 3;
+              const rad = 28;
+              const sx = Math.cos(ang) * rad;
+              const sy = Math.sin(ang) * rad * 0.8;
+              ctx.fillStyle = `hsl(${(auraHue + i * 90) % 360}, 100%, 78%)`;
+              ctx.beginPath();
+              ctx.arc(sx, sy, 2.5, 0, Math.PI * 2);
+              ctx.fill();
+            }
+            ctx.restore();
+          }
+        }
+
+        if (this.isKnocked) {
+          ctx.rotate(-0.35);
+        } else if (this.spinAngle > 0) {
           ctx.rotate(Math.PI * 2 - this.spinAngle);
+        } else if (this.isStomping) {
+          ctx.rotate(0.2);
         } else if (!this.grounded) {
           ctx.rotate(this.vy * 0.025);
         }
@@ -612,129 +1658,163 @@
         ctx.beginPath();
         ctx.moveTo(0, 0);
         ctx.quadraticCurveTo(-15, -12, -10, -22);
-        ctx.strokeStyle = '#F7B267';
+        ctx.strokeStyle = skin.tailColor;
         ctx.lineWidth = 6;
         ctx.lineCap = 'round';
         ctx.stroke();
         ctx.restore();
 
-        // --- 다리 (뛰는 애니메이션) ---
-        const legOffset1 = this.grounded ? Math.sin(this.runCycle * 2) * 5 : 3;
-        const legOffset2 = this.grounded ? -Math.sin(this.runCycle * 2) * 5 : -2;
+        // --- 다리 ---
+        const legOffset1 = (this.grounded && !this.isKnocked) ? Math.sin(this.runCycle * 2) * 5 : 3;
+        const legOffset2 = (this.grounded && !this.isKnocked) ? -Math.sin(this.runCycle * 2) * 5 : -2;
 
-        ctx.fillStyle = '#E8984E';
-        // 뒷다리
+        ctx.fillStyle = skin.bodyColor;
         ctx.beginPath();
         ctx.arc(-8 + legOffset2, 16, 4.5, 0, Math.PI * 2);
         ctx.arc(10 - legOffset2, 16, 4.5, 0, Math.PI * 2);
         ctx.fill();
 
-        // 앞다리
-        ctx.fillStyle = '#FFF1E6';
+        ctx.fillStyle = skin.bellyColor;
         ctx.beginPath();
         ctx.arc(-10 + legOffset1, 17, 5, 0, Math.PI * 2);
         ctx.arc(8 - legOffset1, 17, 5, 0, Math.PI * 2);
         ctx.fill();
 
-        // --- 몸통 (치즈 태비 냥이) ---
-        ctx.fillStyle = '#F7C59F';
+        // --- 몸통 ---
+        ctx.fillStyle = skin.bodyColor;
         ctx.beginPath();
         ctx.ellipse(0, 4, 18, 15, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // 배 하얀 털
-        ctx.fillStyle = '#FFF5EB';
+        ctx.fillStyle = skin.bellyColor;
         ctx.beginPath();
         ctx.ellipse(3, 7, 10, 8, 0, 0, Math.PI * 2);
         ctx.fill();
 
         // --- 귀 ---
-        // 왼쪽 귀
-        ctx.fillStyle = '#F7B267';
+        ctx.fillStyle = skin.earOuter;
         ctx.beginPath();
-        ctx.moveTo(-14, -8);
-        ctx.lineTo(-7, -22);
-        ctx.lineTo(0, -9);
-        ctx.closePath();
-        ctx.fill();
+        ctx.moveTo(-14, -8); ctx.lineTo(-7, -22); ctx.lineTo(0, -9);
+        ctx.closePath(); ctx.fill();
 
-        // 왼쪽 속귀
-        ctx.fillStyle = '#FFCAD4';
+        ctx.fillStyle = skin.earInner;
         ctx.beginPath();
-        ctx.moveTo(-12, -9);
-        ctx.lineTo(-7, -19);
-        ctx.lineTo(-2, -9);
-        ctx.closePath();
-        ctx.fill();
+        ctx.moveTo(-12, -9); ctx.lineTo(-7, -19); ctx.lineTo(-2, -9);
+        ctx.closePath(); ctx.fill();
 
-        // 오른쪽 귀
-        ctx.fillStyle = '#F7B267';
+        ctx.fillStyle = skin.isCalico ? '#363537' : skin.earOuter;
         ctx.beginPath();
-        ctx.moveTo(3, -9);
-        ctx.lineTo(11, -22);
-        ctx.lineTo(17, -7);
-        ctx.closePath();
-        ctx.fill();
+        ctx.moveTo(3, -9); ctx.lineTo(11, -22); ctx.lineTo(17, -7);
+        ctx.closePath(); ctx.fill();
 
-        // 오른쪽 속귀
-        ctx.fillStyle = '#FFCAD4';
+        ctx.fillStyle = skin.earInner;
         ctx.beginPath();
-        ctx.moveTo(5, -9);
-        ctx.lineTo(11, -19);
-        ctx.lineTo(15, -8);
-        ctx.closePath();
-        ctx.fill();
+        ctx.moveTo(5, -9); ctx.lineTo(11, -19); ctx.lineTo(15, -8);
+        ctx.closePath(); ctx.fill();
 
         // --- 머리 ---
-        ctx.fillStyle = '#F7C59F';
+        ctx.fillStyle = skin.bodyColor;
         ctx.beginPath();
         ctx.ellipse(3, -5, 16, 14, 0, 0, Math.PI * 2);
         ctx.fill();
 
-        // 이마 치즈 무늬
-        ctx.fillStyle = '#E8984E';
-        ctx.beginPath();
-        ctx.moveTo(1, -18);
-        ctx.lineTo(3, -12);
-        ctx.lineTo(5, -18);
-        ctx.closePath();
-        ctx.fill();
+        // 이마 무늬
+        if (skin.stripeColor) {
+          ctx.fillStyle = skin.stripeColor;
+          ctx.beginPath();
+          ctx.moveTo(1, -18); ctx.lineTo(3, -12); ctx.lineTo(5, -18);
+          ctx.closePath(); ctx.fill();
+        }
 
         // --- 볼터치 ---
-        ctx.fillStyle = 'rgba(255, 140, 160, 0.45)';
+        ctx.fillStyle = skin.blushColor;
         ctx.beginPath();
         ctx.arc(-5, 0, 4.5, 0, Math.PI * 2);
         ctx.arc(12, 0, 4.5, 0, Math.PI * 2);
         ctx.fill();
 
-        // --- 눈 (깜빡임 or 점프 표정) ---
+        // --- 눈 ---
         ctx.fillStyle = '#4A3B32';
         ctx.lineWidth = 1.8;
         ctx.strokeStyle = '#4A3B32';
 
-        if (!this.grounded) {
-          // 점프 중 신난 (> <) 표정
+        if (this.isKnocked) {
+          ctx.lineWidth = 2;
+          ctx.strokeStyle = '#6C5B7B';
           ctx.beginPath();
-          ctx.moveTo(-6, -4);
-          ctx.lineTo(-3, -2);
-          ctx.lineTo(-6, 0);
+          ctx.moveTo(-8, -5); ctx.lineTo(-4, -1);
+          ctx.moveTo(-4, -5); ctx.lineTo(-8, -1);
+          ctx.moveTo(6, -5); ctx.lineTo(10, -1);
+          ctx.moveTo(10, -5); ctx.lineTo(6, -1);
           ctx.stroke();
 
+          ctx.fillStyle = '#6D4C41';
           ctx.beginPath();
-          ctx.moveTo(8, -4);
-          ctx.lineTo(11, -2);
-          ctx.lineTo(8, 0);
+          ctx.ellipse(3, 2, 2.2, 3, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.fillStyle = '#A2D2FF';
+          ctx.beginPath();
+          ctx.arc(13, -14, 3, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (this.isStomping) {
+          ctx.beginPath();
+          ctx.moveTo(-7, -4); ctx.lineTo(-3, -2); ctx.lineTo(-7, 0);
+          ctx.moveTo(7, -4); ctx.lineTo(11, -2); ctx.lineTo(7, 0);
+          ctx.stroke();
+        } else if (isFever) {
+          ctx.fillStyle = '#FF4D6D';
+          ctx.font = 'bold 9px sans-serif';
+          ctx.fillText('★', -8, 0);
+          ctx.fillText('★', 6, 0);
+
+          ctx.fillStyle = skin.noseColor;
+          ctx.beginPath();
+          ctx.moveTo(1, -1); ctx.lineTo(3, 1); ctx.lineTo(5, -1);
+          ctx.closePath(); ctx.fill();
+
+          ctx.strokeStyle = '#6D4C41';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(1.5, 2.5, 2, 0, Math.PI);
+          ctx.arc(4.5, 2.5, 2, 0, Math.PI);
+          ctx.stroke();
+        } else if (!this.grounded) {
+          ctx.beginPath();
+          ctx.moveTo(-6, -4); ctx.lineTo(-3, -2); ctx.lineTo(-6, 0);
+          ctx.moveTo(8, -4); ctx.lineTo(11, -2); ctx.lineTo(8, 0);
+          ctx.stroke();
+
+          ctx.fillStyle = skin.noseColor;
+          ctx.beginPath();
+          ctx.moveTo(1, -1); ctx.lineTo(3, 1); ctx.lineTo(5, -1);
+          ctx.closePath(); ctx.fill();
+
+          ctx.strokeStyle = '#6D4C41';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(1.5, 2.5, 2, 0, Math.PI);
+          ctx.arc(4.5, 2.5, 2, 0, Math.PI);
           ctx.stroke();
         } else if (this.blinkTimer > 170) {
-          // 깜빡이기
           ctx.beginPath();
-          ctx.moveTo(-7, -2);
-          ctx.lineTo(-3, -2);
-          ctx.moveTo(7, -2);
-          ctx.lineTo(11, -2);
+          ctx.moveTo(-7, -2); ctx.lineTo(-3, -2);
+          ctx.moveTo(7, -2); ctx.lineTo(11, -2);
+          ctx.stroke();
+
+          ctx.fillStyle = skin.noseColor;
+          ctx.beginPath();
+          ctx.moveTo(1, -1); ctx.lineTo(3, 1); ctx.lineTo(5, -1);
+          ctx.closePath(); ctx.fill();
+
+          ctx.strokeStyle = '#6D4C41';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(1.5, 2.5, 2, 0, Math.PI);
+          ctx.arc(4.5, 2.5, 2, 0, Math.PI);
           ctx.stroke();
         } else {
-          // 똘망똘망한 눈
+          ctx.fillStyle = skin.eyeColor;
           ctx.beginPath();
           ctx.arc(-5, -2, 2.5, 0, Math.PI * 2);
           ctx.arc(9, -2, 2.5, 0, Math.PI * 2);
@@ -745,37 +1825,28 @@
           ctx.arc(-6, -3, 1, 0, Math.PI * 2);
           ctx.arc(8, -3, 1, 0, Math.PI * 2);
           ctx.fill();
+
+          ctx.fillStyle = skin.noseColor;
+          ctx.beginPath();
+          ctx.moveTo(1, -1); ctx.lineTo(3, 1); ctx.lineTo(5, -1);
+          ctx.closePath(); ctx.fill();
+
+          ctx.strokeStyle = '#6D4C41';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.arc(1.5, 2.5, 2, 0, Math.PI);
+          ctx.arc(4.5, 2.5, 2, 0, Math.PI);
+          ctx.stroke();
         }
-
-        // --- 코 & 입 ---
-        ctx.fillStyle = '#FF99A8';
-        ctx.beginPath();
-        ctx.moveTo(1, -1);
-        ctx.lineTo(3, 1);
-        ctx.lineTo(5, -1);
-        ctx.closePath();
-        ctx.fill();
-
-        // 앙증맞은 입 ( :3 )
-        ctx.strokeStyle = '#6D4C41';
-        ctx.lineWidth = 1.2;
-        ctx.beginPath();
-        ctx.arc(1.5, 2.5, 2, 0, Math.PI);
-        ctx.arc(4.5, 2.5, 2, 0, Math.PI);
-        ctx.stroke();
 
         // --- 수염 ---
         ctx.strokeStyle = 'rgba(74, 59, 50, 0.4)';
         ctx.lineWidth = 1;
         ctx.beginPath();
-        ctx.moveTo(-11, -1);
-        ctx.lineTo(-17, -3);
-        ctx.moveTo(-11, 2);
-        ctx.lineTo(-17, 4);
-        ctx.moveTo(14, -1);
-        ctx.lineTo(20, -3);
-        ctx.moveTo(14, 2);
-        ctx.lineTo(20, 4);
+        ctx.moveTo(-11, -1); ctx.lineTo(-17, -3);
+        ctx.moveTo(-11, 2); ctx.lineTo(-17, 4);
+        ctx.moveTo(14, -1); ctx.lineTo(20, -3);
+        ctx.moveTo(14, 2); ctx.lineTo(20, 4);
         ctx.stroke();
 
         ctx.restore();
@@ -783,42 +1854,189 @@
     };
 
     /* ============================================================
-       장애물 (털실, 화분 선인장, 마카롱)
+       수집 아이템 (생선 간식)
+       ============================================================ */
+    class FishItem {
+      constructor(x, y) {
+        this.x = x;
+        this.baseY = y;
+        this.y = y;
+        this.w = 26;
+        this.h = 16;
+        this.collected = false;
+        this.floatOffset = Math.random() * Math.PI * 2;
+        this.color = ['#FFB5A7', '#FFD166', '#A2D2FF', '#CDB4DB', '#B8E0D2'][Math.floor(Math.random() * 5)];
+      }
+
+      update(spd) {
+        this.x -= spd;
+        this.y = this.baseY + Math.sin(frames * 0.1 + this.floatOffset) * 4;
+      }
+
+      draw() {
+        ctx.save();
+        ctx.translate(this.x + this.w / 2, this.y + this.h / 2);
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.7)';
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 15, 10, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = this.color;
+        ctx.beginPath();
+        ctx.ellipse(0, 0, 11, 7, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(-8, 0);
+        ctx.lineTo(-16, -6);
+        ctx.lineTo(-13, 0);
+        ctx.lineTo(-16, 6);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#4A3B32';
+        ctx.beginPath();
+        ctx.arc(5, -2, 1.5, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath();
+        ctx.arc(4.5, -2.5, 0.7, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = '#4A3B32';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.arc(7, 1, 2, 0.1, Math.PI * 0.75);
+        ctx.stroke();
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.65)';
+        ctx.beginPath();
+        ctx.ellipse(-1, 2, 3, 2, Math.PI / 4, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.restore();
+      }
+    }
+
+    /* ============================================================
+       파워업 방울 아이템 (보호막, 자석, 슬로우)
+       ============================================================ */
+    class PowerupItem {
+      constructor(type, x, y) {
+        this.type = type;
+        this.x = x;
+        this.baseY = y;
+        this.y = y;
+        this.w = 34;
+        this.h = 34;
+        this.collected = false;
+        this.floatOffset = Math.random() * Math.PI * 2;
+      }
+
+      update(spd) {
+        this.x -= spd;
+        this.y = this.baseY + Math.sin(frames * 0.08 + this.floatOffset) * 6;
+      }
+
+      draw() {
+        ctx.save();
+        ctx.translate(this.x + this.w / 2, this.y + this.h / 2);
+
+        const hue = (frames * 4) % 360;
+        const pulse = Math.sin(frames * 0.15) * 1.5;
+
+        const bGrad = ctx.createRadialGradient(-4, -4, 2, 0, 0, 17 + pulse);
+        bGrad.addColorStop(0, 'rgba(255, 255, 255, 0.85)');
+        bGrad.addColorStop(0.6, `hsla(${hue}, 85%, 85%, 0.35)`);
+        bGrad.addColorStop(1, `hsla(${(hue + 80) % 360}, 95%, 75%, 0.8)`);
+
+        ctx.fillStyle = bGrad;
+        ctx.beginPath();
+        ctx.arc(0, 0, 16 + pulse, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.9)';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(-2, -2, 12, -Math.PI * 0.7, -Math.PI * 0.2);
+        ctx.stroke();
+
+        ctx.font = '15px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        const iconChar = this.type === 'shield' ? '🫧' : (this.type === 'magnet' ? '🧲' : '⏳');
+        ctx.fillText(iconChar, 0, 1);
+
+        ctx.restore();
+      }
+    }
+
+    /* ============================================================
+       장애물 (지상 3종 + 공중 나비 1종)
        ============================================================ */
     class Obstacle {
-      constructor(type) {
+      constructor(type, customX = null, customY = null) {
         this.type = type;
         this.passed = false;
-        this.x = VIRTUAL_WIDTH + 20;
+        this.nearMissed = false;
+        this.smashed = false;
+        this.vx = 0;
+        this.vy = 0;
+        this.rotSpeed = 0;
+        this.rot = 0;
+        this.x = customX !== null ? customX : VIRTUAL_WIDTH + 20;
 
         if (this.type === 0) {
           this.w = 34;
           this.h = 34;
           this.y = GROUND_Y - this.h;
           this.color = ['#FFB5A7', '#B8E0D2', '#D8B4E2', '#A2D2FF', '#FDE4CF'][Math.floor(Math.random() * 5)];
-          this.rot = 0;
         } else if (this.type === 1) {
           this.w = 30;
           this.h = 44;
           this.y = GROUND_Y - this.h;
-        } else {
+        } else if (this.type === 2) {
           this.w = 32;
           this.h = 40;
           this.y = GROUND_Y - this.h;
+        } else {
+          this.w = 32;
+          this.h = 24;
+          this.baseY = customY !== null ? customY : (GROUND_Y - (105 + Math.random() * 15));
+          this.y = this.baseY;
+          this.floatOffset = Math.random() * Math.PI * 2;
+          this.wingColor = ['#CDB4DB', '#BEE1E6', '#FFC8DD', '#B8E0D2'][Math.floor(Math.random() * 4)];
         }
       }
 
-      update() {
-        this.x -= gameSpeed;
-        if (this.type === 0) {
-          this.rot -= 0.08;
+      update(spd) {
+        if (this.smashed) {
+          this.x += this.vx;
+          this.y += this.vy;
+          this.vy += 0.55;
+          this.rot += this.rotSpeed;
+        } else {
+          this.x -= spd;
+          if (this.type === 0) {
+            this.rot -= 0.08;
+          } else if (this.type === 3) {
+            this.y = this.baseY + Math.sin(frames * 0.09 + this.floatOffset) * 12;
+          }
         }
       }
 
       draw() {
         ctx.save();
+        if (this.smashed) {
+          ctx.globalAlpha = 0.8;
+          ctx.translate(this.x + this.w / 2, this.y + this.h / 2);
+          ctx.rotate(frames * 0.2);
+          ctx.translate(-(this.x + this.w / 2), -(this.y + this.h / 2));
+        }
+
         if (this.type === 0) {
-          // 털실 뭉치
           ctx.translate(this.x + this.w / 2, this.y + this.h / 2);
           ctx.rotate(this.rot);
 
@@ -831,8 +2049,7 @@
           ctx.lineWidth = 2.5;
           ctx.beginPath();
           ctx.arc(0, 0, this.w / 2 - 4, -0.6, 1.2);
-          ctx.moveTo(-10, -5);
-          ctx.lineTo(8, 7);
+          ctx.moveTo(-10, -5); ctx.lineTo(8, 7);
           ctx.stroke();
 
           ctx.strokeStyle = this.color;
@@ -844,7 +2061,6 @@
           ctx.stroke();
 
         } else if (this.type === 1) {
-          // 미니 선인장 화분
           ctx.fillStyle = '#E0A899';
           ctx.beginPath();
           ctx.moveTo(this.x + 4, this.y + this.h);
@@ -870,8 +2086,7 @@
           ctx.arc(this.x + 19, this.y + 15, 1.5, 0, Math.PI * 2);
           ctx.fill();
 
-        } else {
-          // 2단 마카롱
+        } else if (this.type === 2) {
           ctx.fillStyle = '#CDB4DB';
           ctx.beginPath();
           ctx.roundRect(this.x + 2, this.y + 22, this.w - 4, 16, 7);
@@ -890,13 +2105,53 @@
           ctx.beginPath();
           ctx.arc(this.x + this.w / 2, this.y + 4, 3.5, 0, Math.PI * 2);
           ctx.fill();
+
+        } else {
+          ctx.translate(this.x + this.w / 2, this.y + this.h / 2);
+          const flap = Math.cos(frames * 0.28);
+
+          ctx.save();
+          ctx.scale(flap, 1);
+          ctx.fillStyle = this.wingColor;
+          ctx.beginPath();
+          ctx.ellipse(-9, -4, 9, 12, -0.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.ellipse(-8, -4, 4, 6, -0.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.save();
+          ctx.scale(-flap, 1);
+          ctx.fillStyle = this.wingColor;
+          ctx.beginPath();
+          ctx.ellipse(-9, -4, 9, 12, -0.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#FFFFFF';
+          ctx.beginPath();
+          ctx.ellipse(-8, -4, 4, 6, -0.3, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+
+          ctx.fillStyle = '#5A4065';
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 2.5, 8, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = '#5A4065';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(-1, -6); ctx.lineTo(-5, -12);
+          ctx.moveTo(1, -6); ctx.lineTo(5, -12);
+          ctx.stroke();
         }
         ctx.restore();
       }
     }
 
     /* ============================================================
-       파티클 (점프 하트, 2단점프 별빛, 착지 먼지)
+       파티클 (하트, 별, 먼지, 딸기)
        ============================================================ */
     function createJumpHearts(x, y) {
       for (let i = 0; i < 4; i++) {
@@ -913,7 +2168,22 @@
       }
     }
 
-    // 2단 점프 전용 반짝이 별빛 파티클
+    // 딸기우유 냥이 전용 점프 파티클 (딸기 퐁퐁)
+    function createStrawberryParticles(x, y) {
+      for (let i = 0; i < 4; i++) {
+        particles.push({
+          type: 'strawberry',
+          x: x + (Math.random() - 0.5) * 22,
+          y: y - 6,
+          vx: (Math.random() - 0.5) * 2.2,
+          vy: -(Math.random() * 2.2 + 1.2),
+          alpha: 1,
+          size: Math.random() * 3 + 6,
+          color: '#FF4D6D'
+        });
+      }
+    }
+
     function createDoubleJumpSparkles(x, y) {
       const colors = ['#FFD166', '#06D6A0', '#118AB2', '#FF6B6B', '#C77DFF', '#FFF3B0'];
       for (let i = 0; i < 9; i++) {
@@ -932,6 +2202,93 @@
       }
     }
 
+    function createFishEatSparkles(x, y) {
+      const colors = ['#FFD166', '#FF9AA2', '#B5EAD7', '#FFDAC1'];
+      for (let i = 0; i < 7; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const spd = Math.random() * 2.8 + 1;
+        particles.push({
+          type: 'star',
+          x: x,
+          y: y,
+          vx: Math.cos(angle) * spd,
+          vy: Math.sin(angle) * spd,
+          alpha: 1,
+          size: Math.random() * 3 + 3,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+
+    function createNearMissSparkles(x, y) {
+      const colors = ['#FFD166', '#FFB703', '#FFF3B0', '#FF9F1C'];
+      for (let i = 0; i < 8; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const spd = Math.random() * 3 + 1.5;
+        particles.push({
+          type: 'star',
+          x: x,
+          y: y,
+          vx: Math.cos(angle) * spd,
+          vy: Math.sin(angle) * spd - 1,
+          alpha: 1,
+          size: Math.random() * 3.5 + 3,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+
+    function createBubblePopParticles(x, y) {
+      const colors = ['#A2D2FF', '#BDE0FE', '#CDB4DB', '#FFFFFF'];
+      for (let i = 0; i < 12; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const spd = Math.random() * 4 + 2;
+        particles.push({
+          type: 'bubbleDrop',
+          x: x,
+          y: y,
+          vx: Math.cos(angle) * spd,
+          vy: Math.sin(angle) * spd,
+          alpha: 1,
+          size: Math.random() * 4 + 3,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+
+    function createSmashExplosion(x, y) {
+      const colors = ['#FF4D6D', '#FFB703', '#8338EC', '#3A86FF', '#FB5607'];
+      for (let i = 0; i < 14; i++) {
+        const angle = Math.random() * Math.PI * 2;
+        const spd = Math.random() * 4.5 + 2;
+        particles.push({
+          type: Math.random() < 0.5 ? 'star' : 'dust',
+          x: x,
+          y: y,
+          vx: Math.cos(angle) * spd,
+          vy: Math.sin(angle) * spd - 1,
+          alpha: 1,
+          size: Math.random() * 4 + 3,
+          color: colors[Math.floor(Math.random() * colors.length)]
+        });
+      }
+    }
+
+    function createStompTrailParticles(x, y) {
+      for (let i = 0; i < 4; i++) {
+        particles.push({
+          type: 'dust',
+          x: x + (Math.random() - 0.5) * 16,
+          y: y - 10,
+          vx: (Math.random() - 0.5) * 1.5,
+          vy: -Math.random() * 3,
+          alpha: 0.8,
+          size: Math.random() * 3 + 2,
+          color: '#FFFFFF'
+        });
+      }
+    }
+
     function createLandingDust(x, y) {
       for (let i = 0; i < 5; i++) {
         particles.push({
@@ -945,6 +2302,34 @@
           color: '#E8DED1'
         });
       }
+    }
+
+    function createHeavyLandingDust(x, y) {
+      for (let i = 0; i < 14; i++) {
+        const side = i % 2 === 0 ? 1 : -1;
+        particles.push({
+          type: 'dust',
+          x: x + (Math.random() - 0.5) * 12,
+          y: y - 3,
+          vx: side * (Math.random() * 4.5 + 2),
+          vy: -Math.random() * 2.8 - 0.5,
+          alpha: 0.95,
+          size: Math.random() * 5 + 4,
+          color: ['#E8DED1', '#F7E1D7', '#FFFFFF'][Math.floor(Math.random() * 3)]
+        });
+      }
+    }
+
+    function createFloatingText(text, x, y, color = '#FF758F', fontSize = 15) {
+      floatingTexts.push({
+        text,
+        x,
+        y,
+        vy: -1.7,
+        alpha: 1,
+        color,
+        fontSize
+      });
     }
 
     function updateAndDrawParticles() {
@@ -971,8 +2356,23 @@
           ctx.bezierCurveTo(-5 * s, -7 * s, -12 * s, 0, 0, 10 * s);
           ctx.bezierCurveTo(12 * s, 0, 5 * s, -7 * s, 0, 0);
           ctx.fill();
+        } else if (p.type === 'strawberry') {
+          // 귀여운 미니 딸기 그리기
+          ctx.translate(p.x, p.y);
+          const s = p.size / 7;
+          // 딸기 열매
+          ctx.fillStyle = '#FF3366';
+          ctx.beginPath();
+          ctx.moveTo(0, 5 * s);
+          ctx.bezierCurveTo(-5 * s, 2 * s, -5 * s, -4 * s, 0, -2 * s);
+          ctx.bezierCurveTo(5 * s, -4 * s, 5 * s, 2 * s, 0, 5 * s);
+          ctx.fill();
+          // 딸기 꼭지
+          ctx.fillStyle = '#70E000';
+          ctx.beginPath();
+          ctx.ellipse(0, -3 * s, 3 * s, 1.2 * s, 0, 0, Math.PI * 2);
+          ctx.fill();
         } else if (p.type === 'star') {
-          // 반짝이는 별사탕 모양
           ctx.translate(p.x, p.y);
           ctx.beginPath();
           const r = p.size;
@@ -982,6 +2382,10 @@
           }
           ctx.closePath();
           ctx.fill();
+        } else if (p.type === 'bubbleDrop') {
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+          ctx.fill();
         } else {
           ctx.beginPath();
           ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
@@ -989,10 +2393,50 @@
         }
         ctx.restore();
       }
+
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.y += ft.vy;
+        ft.alpha -= 0.026;
+
+        if (ft.alpha <= 0) {
+          floatingTexts.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = ft.alpha;
+        ctx.fillStyle = ft.color;
+        ctx.font = `bold ${ft.fontSize || 15}px sans-serif`;
+        ctx.textAlign = 'center';
+        ctx.shadowColor = 'rgba(255, 255, 255, 0.95)';
+        ctx.shadowBlur = 5;
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.restore();
+      }
+
+      for (let i = catTrails.length - 1; i >= 0; i--) {
+        const tr = catTrails[i];
+        tr.alpha -= 0.05;
+        tr.x -= 2;
+
+        if (tr.alpha <= 0) {
+          catTrails.splice(i, 1);
+          continue;
+        }
+
+        ctx.save();
+        ctx.globalAlpha = tr.alpha * 0.4;
+        ctx.fillStyle = `hsl(${tr.hue}, 95%, 80%)`;
+        ctx.beginPath();
+        ctx.ellipse(tr.x + cat.w / 2, tr.y + cat.h / 2 + 2, 20, 16, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
     }
 
     /* ============================================================
-       구름 및 배경 렌더링 (부드러운 테마 색상 전환)
+       배경 렌더링
        ============================================================ */
     function drawCloud(c) {
       ctx.save();
@@ -1009,7 +2453,6 @@
     }
 
     function updateAndDrawBackground() {
-      // 목표 테마로 서서히 부드럽게 색상 보간 (Lerp factor = 0.04)
       const target = THEMES[currentThemeIndex];
       const factor = 0.04;
       currentThemeColors.skyTop = lerpColor(currentThemeColors.skyTop, target.skyTop, factor);
@@ -1020,7 +2463,6 @@
       currentThemeColors.groundMid = lerpColor(currentThemeColors.groundMid, target.groundMid, factor);
       currentThemeColors.groundBottom = lerpColor(currentThemeColors.groundBottom, target.groundBottom, factor);
 
-      // 1. 하늘 그라데이션
       const skyGrad = ctx.createLinearGradient(0, 0, 0, GROUND_Y);
       skyGrad.addColorStop(0, rgbToStr(currentThemeColors.skyTop));
       skyGrad.addColorStop(0.5, rgbToStr(currentThemeColors.skyMid));
@@ -1028,14 +2470,12 @@
       ctx.fillStyle = skyGrad;
       ctx.fillRect(0, 0, VIRTUAL_WIDTH, GROUND_Y);
 
-      // 2. 구름
       clouds.forEach(c => {
         c.x -= c.speed;
         if (c.x < -80) c.x = VIRTUAL_WIDTH + 40;
         drawCloud(c);
       });
 
-      // 3. 언덕
       ctx.fillStyle = `rgba(${Math.round(currentThemeColors.hill[0])}, ${Math.round(currentThemeColors.hill[1])}, ${Math.round(currentThemeColors.hill[2])}, 0.55)`;
       ctx.beginPath();
       ctx.moveTo(-20, GROUND_Y);
@@ -1043,11 +2483,9 @@
       ctx.quadraticCurveTo(270, GROUND_Y - 55, 380, GROUND_Y);
       ctx.fill();
 
-      // 4. 바닥 (상단 잔디층 + 밑면 그라데이션)
       ctx.fillStyle = rgbToStr(currentThemeColors.groundTop);
       ctx.fillRect(0, GROUND_Y, VIRTUAL_WIDTH, 14);
 
-      // 잔디 꽃망울 장식
       ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
       for (let i = 0; i < VIRTUAL_WIDTH; i += 45) {
         const flowX = (i - (frames * 0.8) % 45 + 45) % VIRTUAL_WIDTH;
@@ -1056,21 +2494,32 @@
         ctx.fill();
       }
 
-      // 땅 밑면
       const groundGrad = ctx.createLinearGradient(0, GROUND_Y + 14, 0, VIRTUAL_HEIGHT);
       groundGrad.addColorStop(0, rgbToStr(currentThemeColors.groundMid));
       groundGrad.addColorStop(1, rgbToStr(currentThemeColors.groundBottom));
       ctx.fillStyle = groundGrad;
       ctx.fillRect(0, GROUND_Y + 14, VIRTUAL_WIDTH, VIRTUAL_HEIGHT - (GROUND_Y + 14));
+
+      // 구름 슬로우 비네팅
+      if (powerups.slow.active) {
+        const vig = ctx.createRadialGradient(
+          VIRTUAL_WIDTH / 2, VIRTUAL_HEIGHT / 2, VIRTUAL_WIDTH * 0.42,
+          VIRTUAL_WIDTH / 2, VIRTUAL_HEIGHT / 2, VIRTUAL_WIDTH * 0.88
+        );
+        vig.addColorStop(0, 'rgba(162, 210, 255, 0)');
+        vig.addColorStop(1, 'rgba(142, 202, 230, 0.45)');
+        ctx.fillStyle = vig;
+        ctx.fillRect(0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
+      }
     }
 
     /* ============================================================
-       충돌 검사
+       충돌 & 아슬아슬 회피 검사
        ============================================================ */
     function checkCollision(c, o) {
       const catCenterX = c.x + c.w / 2;
       const catCenterY = c.y + c.h / 2;
-      const catRadius = 13;
+      const catRadius = 14;
 
       const ox = o.x + 4;
       const oy = o.y + 4;
@@ -1086,8 +2535,232 @@
       return (dx * dx + dy * dy) < (catRadius * catRadius);
     }
 
+    function checkNearMiss(c, o) {
+      if (o.smashed || o.nearMissed || o.passed || isFever) return false;
+
+      const catCenterX = c.x + c.w / 2;
+      const catCenterY = c.y + c.h / 2;
+      const catRadius = 14;
+      const nearMissMax = catRadius + 18;
+
+      const ox = o.x + 4;
+      const oy = o.y + 4;
+      const ow = o.w - 8;
+      const oh = o.h - 6;
+
+      const closestX = Math.max(ox, Math.min(catCenterX, ox + ow));
+      const closestY = Math.max(oy, Math.min(catCenterY, oy + oh));
+
+      const dx = catCenterX - closestX;
+      const dy = catCenterY - closestY;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist >= catRadius && dist <= nearMissMax) {
+        if (catCenterX >= ox - 6 && catCenterX <= ox + ow + 14) {
+          return true;
+        }
+      }
+      return false;
+    }
+
+    function checkItemCollision(c, item) {
+      const catCenterX = c.x + c.w / 2;
+      const catCenterY = c.y + c.h / 2;
+      const itemCenterX = item.x + item.w / 2;
+      const itemCenterY = item.y + item.h / 2;
+
+      const dx = catCenterX - itemCenterX;
+      const dy = catCenterY - itemCenterY;
+      return (dx * dx + dy * dy) < (22 * 22);
+    }
+
     /* ============================================================
-       게임 루프 및 로직 제어
+       피버 & 간식 & 파워업 로직
+       ============================================================ */
+    function updateFeverUI() {
+      if (isFever) {
+        const percent = Math.max(0, (feverTimer / FEVER_DURATION) * 100);
+        feverBar.style.width = `${percent}%`;
+        feverBadge.textContent = `${(feverTimer / 60).toFixed(1)}s`;
+
+        feverWrap.classList.add('active');
+        feverIcon.textContent = '🔥';
+
+        if (feverTimer <= 60) {
+          feverWrap.classList.add('warning');
+        } else {
+          feverWrap.classList.remove('warning');
+        }
+      } else {
+        const percent = (feverCount / FEVER_MAX_COUNT) * 100;
+        feverBar.style.width = `${percent}%`;
+        feverBadge.textContent = `${feverCount}/${FEVER_MAX_COUNT}`;
+        feverWrap.classList.remove('active');
+        feverWrap.classList.remove('warning');
+        feverIcon.textContent = '🐟';
+      }
+    }
+
+    function updatePowerupHUD() {
+      hudShield.style.display = powerups.shield.active ? 'flex' : 'none';
+
+      if (powerups.magnet.active) {
+        hudMagnet.style.display = 'flex';
+        hudMagnetVal.textContent = `${(powerups.magnet.timer / 60).toFixed(1)}s`;
+      } else {
+        hudMagnet.style.display = 'none';
+      }
+
+      if (powerups.slow.active) {
+        hudSlow.style.display = 'flex';
+        hudSlowVal.textContent = `${(powerups.slow.timer / 60).toFixed(1)}s`;
+      } else {
+        hudSlow.style.display = 'none';
+      }
+    }
+
+    function startFeverMode() {
+      isFever = true;
+      feverTimer = FEVER_DURATION;
+      sound.playFeverStart();
+      showToast('🔥 피버 타임! 무적 질주 시작! 🔥');
+      updateFeverUI();
+    }
+
+    function endFeverMode() {
+      isFever = false;
+      feverCount = 0;
+      feverTimer = 0;
+      updateFeverUI();
+      showToast('✨ 피버 타임 종료!');
+    }
+
+    function collectFish(item) {
+      item.collected = true;
+      score += 2;
+      scoreText.textContent = score;
+      triggerScoreBounce();
+      sound.playEatFish();
+      createFishEatSparkles(item.x + item.w / 2, item.y + item.h / 2);
+      createFloatingText('+2 🐟', item.x + item.w / 2, item.y - 8);
+
+      checkThemeUpdate();
+
+      if (!isFever) {
+        feverCount++;
+        updateFeverUI();
+        if (feverCount >= FEVER_MAX_COUNT) {
+          startFeverMode();
+        }
+      }
+    }
+
+    function collectPowerup(pw) {
+      pw.collected = true;
+      sound.playPowerup();
+      createFishEatSparkles(pw.x + pw.w / 2, pw.y + pw.h / 2);
+
+      if (pw.type === 'shield') {
+        powerups.shield.active = true;
+        createFloatingText('비눗방울 보호막 획득! 🫧', cat.x + cat.w / 2, cat.y - 16, '#0096C7');
+        showToast('🫧 비눗방울 보호막 활성화!');
+      } else if (pw.type === 'magnet') {
+        powerups.magnet.active = true;
+        powerups.magnet.timer = powerups.magnet.duration;
+        createFloatingText('털실 자석 발동! 🧲', cat.x + cat.w / 2, cat.y - 16, '#E63946');
+        showToast('🧲 7초간 털실 자석 발동!');
+      } else if (pw.type === 'slow') {
+        powerups.slow.active = true;
+        powerups.slow.timer = powerups.slow.duration;
+        createFloatingText('구름 슬로우 발동! ⏳', cat.x + cat.w / 2, cat.y - 16, '#2A9D8F');
+        showToast('⏳ 5초간 구름 슬로우 모드!');
+      }
+      updatePowerupHUD();
+    }
+
+    function spawnFishArc(baseX, peakY) {
+      items.push(new FishItem(baseX - 34, peakY + 28));
+      items.push(new FishItem(baseX, peakY));
+      items.push(new FishItem(baseX + 34, peakY + 28));
+    }
+
+    function spawnFishLine(baseX, y, count = 3) {
+      for (let i = 0; i < count; i++) {
+        items.push(new FishItem(baseX + i * 30, y));
+      }
+    }
+
+    /* ============================================================
+       장애물 및 스폰 시스템
+       ============================================================ */
+    let spawnCooldown = 0;
+
+    function spawnObstacles() {
+      if (spawnCooldown > 0) {
+        spawnCooldown--;
+        return;
+      }
+
+      const lastObs = obstacles[obstacles.length - 1];
+      if (lastObs && (VIRTUAL_WIDTH - lastObs.x < 155)) {
+        return;
+      }
+
+      // 1. 20점 이상 콤보 패턴
+      if (score >= 20 && Math.random() < 0.38) {
+        const patternType = Math.random();
+
+        if (patternType < 0.5) {
+          const startX = VIRTUAL_WIDTH + 20;
+          obstacles.push(new Obstacle(0, startX));
+          obstacles.push(new Obstacle(0, startX + 78));
+          spawnFishArc(startX + 39, GROUND_Y - 95);
+          spawnCooldown = 55;
+        } else {
+          const startX = VIRTUAL_WIDTH + 20;
+          obstacles.push(new Obstacle(3, startX, GROUND_Y - 110));
+          const groundType = Math.floor(Math.random() * 3);
+          obstacles.push(new Obstacle(groundType, startX + 110));
+          spawnCooldown = 65;
+        }
+        return;
+      }
+
+      // 2. 15점 이상 공중 나비
+      if (score >= 15 && Math.random() < 0.35) {
+        const startX = VIRTUAL_WIDTH + 20;
+        obstacles.push(new Obstacle(3, startX));
+        if (Math.random() < 0.6) {
+          spawnFishLine(startX - 20, GROUND_Y - 26, 2);
+        }
+        spawnCooldown = 35;
+        return;
+      }
+
+      // 3. 지상 장애물 단독
+      const randomType = Math.floor(Math.random() * 3);
+      const newObs = new Obstacle(randomType);
+      obstacles.push(newObs);
+
+      if (Math.random() < 0.65) {
+        const peakY = GROUND_Y - newObs.h - 52;
+        spawnFishArc(newObs.x + newObs.w / 2, peakY);
+      }
+      spawnCooldown = 30;
+    }
+
+    function checkPowerupSpawn() {
+      if (powerupItems.length === 0 && frames % 780 === 0 && Math.random() < 0.85) {
+        const types = ['shield', 'magnet', 'slow'];
+        const filtered = powerups.shield.active ? ['magnet', 'slow'] : types;
+        const chosen = filtered[Math.floor(Math.random() * filtered.length)];
+        const floatY = GROUND_Y - (75 + Math.random() * 25);
+        powerupItems.push(new PowerupItem(chosen, VIRTUAL_WIDTH + 30, floatY));
+      }
+    }
+
+    /* ============================================================
+       게임 루프 및 상태 관리
        ============================================================ */
     function showToast(text) {
       themeToast.textContent = text;
@@ -1098,7 +2771,6 @@
     }
 
     function checkThemeUpdate() {
-      // 10점마다 테마 변경
       const newThemeIndex = Math.floor(score / 10) % THEMES.length;
       if (newThemeIndex !== currentThemeIndex) {
         currentThemeIndex = newThemeIndex;
@@ -1114,9 +2786,33 @@
       currentThemeIndex = 0;
       themeChip.textContent = THEMES[0].name;
       gameSpeed = 3.6;
+      window.currentGameSpeed = gameSpeed;
       frames = 0;
       obstacles = [];
+      items = [];
+      powerupItems = [];
       particles = [];
+      floatingTexts = [];
+      catTrails = [];
+
+      feverCount = 0;
+      isFever = false;
+      feverTimer = 0;
+      screenShakeTimer = 0;
+      nearMissCombo = 0;
+      comboTimer = 0;
+      spawnCooldown = 0;
+
+      powerups.shield.active = false;
+      powerups.shield.invincibleTimer = 0;
+      powerups.magnet.active = false;
+      powerups.magnet.timer = 0;
+      powerups.slow.active = false;
+      powerups.slow.timer = 0;
+
+      updateFeverUI();
+      updatePowerupHUD();
+
       scoreText.textContent = '0';
       cat.reset();
       initClouds();
@@ -1126,12 +2822,34 @@
       sound.init();
       resetGame();
       gameState = 'PLAYING';
+      window.gameState = gameState;
       gameModal.classList.remove('active');
+      closetModal.classList.remove('active');
+
+      // BGM 루프 시작
+      sound.startBGM();
     }
 
     function gameOver() {
       gameState = 'GAMEOVER';
+      window.gameState = gameState;
+
+      // 게임오버 시 BGM 정지
+      sound.stopBGM();
+
+      screenShakeTimer = 10;
+      shakeIntensity = 7;
+
+      cat.isKnocked = true;
+      cat.vy = -7.2;
+      cat.vx = -2.8;
+
       sound.playHit();
+      createSmashExplosion(cat.x + cat.w / 2, cat.y + cat.h / 2);
+
+      // 점수 갱신 및 누적 점수 누적
+      totalScore += score;
+      localStorage.setItem('cat_jump_total_score', totalScore.toString());
 
       if (score > highScore) {
         highScore = score;
@@ -1139,21 +2857,24 @@
       }
 
       modalTitle.textContent = '아쉽다냥! 😿';
-      modalDesc.innerHTML = '<span class="badge-double">Tip</span> 공중에서 한번 더 점프해<br>연속 장애물을 피해 보세요!';
+      modalDesc.innerHTML = '장애물에 쿵 부딪혔어요!<br><span class="badge-double">Tip</span> 점수를 모아 냥이 옷장에서 스킨을 해금해보세요!';
       modalStats.style.display = 'flex';
       finalScore.textContent = score;
       bestScoreEl.textContent = highScore;
+      totalScoreStat.textContent = totalScore;
       btnPlay.textContent = '다시 도전하기';
 
       setTimeout(() => {
         gameModal.classList.add('active');
-      }, 350);
+      }, 600);
     }
 
     function triggerJump() {
       if (gameState === 'PLAYING') {
         cat.jump();
       } else if (gameState === 'START' || gameState === 'GAMEOVER') {
+        // 옷장 모달이 열려있을 땐 게임이 바로 시작되지 않도록 보호
+        if (closetModal.classList.contains('active')) return;
         startGame();
       }
     }
@@ -1163,59 +2884,208 @@
 
       ctx.clearRect(0, 0, VIRTUAL_WIDTH, VIRTUAL_HEIGHT);
 
-      // 부드러운 테마 배경
+      ctx.save();
+      if (screenShakeTimer > 0) {
+        screenShakeTimer--;
+        const shakeX = (Math.random() - 0.5) * shakeIntensity;
+        const shakeY = (Math.random() - 0.5) * shakeIntensity;
+        ctx.translate(shakeX, shakeY);
+      }
+
       updateAndDrawBackground();
 
       if (gameState === 'PLAYING') {
-        cat.update();
+        if (isFever) {
+          feverTimer--;
+          updateFeverUI();
+          if (feverTimer <= 0) {
+            endFeverMode();
+          }
 
-        // 장애물 생성 (점수가 오르면 가끔 연속 2개나 템포 변경)
-        if (frames % 95 === 0 || (frames > 120 && Math.random() < 0.016 && obstacles.length < 3)) {
-          const lastObs = obstacles[obstacles.length - 1];
-          if (!lastObs || (VIRTUAL_WIDTH - lastObs.x > 140)) {
-            const randomType = Math.floor(Math.random() * 3);
-            obstacles.push(new Obstacle(randomType));
+          if (frames % 3 === 0) {
+            catTrails.push({
+              x: cat.x,
+              y: cat.y,
+              alpha: 0.6,
+              hue: (frames * 7) % 360
+            });
           }
         }
 
-        // 장애물 업데이트 및 충돌 검사
-        for (let i = obstacles.length - 1; i >= 0; i--) {
-          const obs = obstacles[i];
-          obs.update();
-          obs.draw();
+        if (powerups.shield.invincibleTimer > 0) {
+          powerups.shield.invincibleTimer--;
+        }
 
-          if (checkCollision(cat, obs)) {
-            gameOver();
-            break;
+        if (powerups.magnet.active) {
+          powerups.magnet.timer--;
+          if (powerups.magnet.timer <= 0) {
+            powerups.magnet.active = false;
+            showToast('🧲 자석 효과 종료!');
+          }
+        }
+
+        if (powerups.slow.active) {
+          powerups.slow.timer--;
+          if (powerups.slow.timer <= 0) {
+            powerups.slow.active = false;
+            showToast('⏳ 슬로우 모드 종료!');
+          }
+        }
+
+        if (frames % 6 === 0) {
+          updatePowerupHUD();
+        }
+
+        if (comboTimer > 0) {
+          comboTimer--;
+          if (comboTimer <= 0) {
+            nearMissCombo = 0;
+          }
+        }
+
+        cat.update();
+
+        let effectiveSpeed = gameSpeed;
+        if (isFever) effectiveSpeed *= 1.5;
+        if (powerups.slow.active) effectiveSpeed *= 0.65;
+        window.currentGameSpeed = effectiveSpeed;
+
+        if (frames % 4 === 0) {
+          spawnObstacles();
+          checkPowerupSpawn();
+        }
+
+        if (frames % 170 === 0 && Math.random() < 0.75) {
+          const lastObs = obstacles[obstacles.length - 1];
+          if (!lastObs || (VIRTUAL_WIDTH - lastObs.x > 90)) {
+            const isAir = Math.random() < 0.5;
+            const fishY = isAir ? GROUND_Y - 75 : GROUND_Y - 26;
+            spawnFishLine(VIRTUAL_WIDTH + 15, fishY, 3);
+          }
+        }
+
+        for (let i = powerupItems.length - 1; i >= 0; i--) {
+          const pw = powerupItems[i];
+          pw.update(effectiveSpeed);
+          pw.draw();
+
+          if (!pw.collected && checkItemCollision(cat, pw)) {
+            collectPowerup(pw);
+            powerupItems.splice(i, 1);
+            continue;
           }
 
-          if (!obs.passed && obs.x + obs.w < cat.x) {
+          if (pw.x + pw.w < -30) {
+            powerupItems.splice(i, 1);
+          }
+        }
+
+        for (let i = items.length - 1; i >= 0; i--) {
+          const item = items[i];
+
+          if (powerups.magnet.active && !item.collected) {
+            const dx = (cat.x + cat.w / 2) - (item.x + item.w / 2);
+            const dy = (cat.y + cat.h / 2) - (item.y + item.h / 2);
+            const dist = Math.hypot(dx, dy);
+
+            if (dist < 260) {
+              const pullSpd = 7.5;
+              item.x += (dx / dist) * pullSpd;
+              item.baseY += (dy / dist) * pullSpd;
+            }
+          }
+
+          item.update(effectiveSpeed);
+          item.draw();
+
+          if (!item.collected && checkItemCollision(cat, item)) {
+            collectFish(item);
+            items.splice(i, 1);
+            continue;
+          }
+
+          if (item.x + item.w < -30) {
+            items.splice(i, 1);
+          }
+        }
+
+        for (let i = obstacles.length - 1; i >= 0; i--) {
+          const obs = obstacles[i];
+          obs.update(effectiveSpeed);
+          obs.draw();
+
+          if (!obs.smashed && checkCollision(cat, obs)) {
+            if (isFever) {
+              obs.smashed = true;
+              obs.vx = 8 + Math.random() * 3;
+              obs.vy = -10 - Math.random() * 4;
+              obs.rotSpeed = 0.3;
+              sound.playSmash();
+              score += 1;
+              scoreText.textContent = score;
+              triggerScoreBounce();
+              checkThemeUpdate();
+              createSmashExplosion(obs.x + obs.w / 2, obs.y + obs.h / 2);
+              createFloatingText('+1 💥', obs.x + obs.w / 2, obs.y - 12);
+            } else if (powerups.shield.active) {
+              powerups.shield.active = false;
+              powerups.shield.invincibleTimer = 60;
+              obs.passed = true;
+              sound.playBubblePop();
+              createBubblePopParticles(cat.x + cat.w / 2, cat.y + cat.h / 2);
+              createFloatingText('보호막 방어! 🫧', cat.x + cat.w / 2, cat.y - 14, '#0096C7');
+              screenShakeTimer = 4;
+              shakeIntensity = 4;
+              updatePowerupHUD();
+            } else if (powerups.shield.invincibleTimer > 0) {
+              obs.passed = true;
+            } else {
+              gameOver();
+              break;
+            }
+          }
+
+          if (checkNearMiss(cat, obs)) {
+            obs.nearMissed = true;
+            nearMissCombo++;
+            comboTimer = 190;
+            score += 2;
+            scoreText.textContent = score;
+            triggerScoreBounce();
+            checkThemeUpdate();
+
+            sound.playNearMiss(nearMissCombo);
+            createNearMissSparkles(cat.x + cat.w / 2, cat.y + cat.h / 2);
+
+            const comboLabel = nearMissCombo > 1 ? ` (${nearMissCombo} 콤보!)` : '';
+            createFloatingText(`아슬아슬! +2${comboLabel}`, cat.x + cat.w / 2, cat.y - 14, '#FFB703', nearMissCombo > 1 ? 16 : 14);
+          }
+
+          if (!obs.smashed && !obs.passed && obs.x + obs.w < cat.x) {
             obs.passed = true;
             score++;
             scoreText.textContent = score;
+            triggerScoreBounce();
             sound.playScore();
 
-            // 10점마다 테마 체크
             checkThemeUpdate();
-
-            // 점수에 따른 서서히 속도 증가
             gameSpeed = 3.6 + Math.min(score * 0.07, 4.0);
           }
 
-          if (obs.x + obs.w < -30) {
+          if (obs.x < -60 || obs.y > VIRTUAL_HEIGHT + 60) {
             obstacles.splice(i, 1);
           }
         }
       } else {
+        cat.update();
         cat.tailAngle = Math.sin(frames * 0.08) * 0.3;
         cat.blinkTimer = (cat.blinkTimer + 1) % 180;
       }
 
-      // 파티클 업데이트 & 그리기
       updateAndDrawParticles();
-
-      // 냥이 그리기
       cat.draw();
+
+      ctx.restore();
 
       requestAnimationFrame(gameLoop);
     }
@@ -1224,15 +3094,55 @@
        입력 이벤트 리스너
        ============================================================ */
     window.addEventListener('keydown', (e) => {
-      if (e.code === 'Space' || e.code === 'ArrowUp') {
+      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
         e.preventDefault();
         triggerJump();
+      } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
+        e.preventDefault();
+        if (gameState === 'PLAYING') {
+          cat.fastFall();
+        }
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+        e.preventDefault();
+        if (gameState === 'PLAYING') {
+          cat.releaseJump();
+        }
       }
     });
 
     wrapper.addEventListener('pointerdown', (e) => {
       if (e.target.closest('#soundToggle') || e.target.closest('.card')) return;
+      touchStartX = e.clientX;
+      touchStartY = e.clientY;
       triggerJump();
+    });
+
+    wrapper.addEventListener('pointermove', (e) => {
+      if (gameState === 'PLAYING' && !cat.grounded && touchStartY > 0) {
+        const deltaY = e.clientY - touchStartY;
+        if (deltaY > 32) {
+          cat.fastFall();
+          touchStartY = 0;
+        }
+      }
+    });
+
+    wrapper.addEventListener('pointerup', () => {
+      touchStartY = 0;
+      if (gameState === 'PLAYING') {
+        cat.releaseJump();
+      }
+    });
+
+    wrapper.addEventListener('pointercancel', () => {
+      touchStartY = 0;
+      if (gameState === 'PLAYING') {
+        cat.releaseJump();
+      }
     });
 
     btnPlay.addEventListener('click', (e) => {
@@ -1240,7 +3150,6 @@
       startGame();
     });
 
-    // 시작
     initClouds();
     requestAnimationFrame(gameLoop);
   </script>
